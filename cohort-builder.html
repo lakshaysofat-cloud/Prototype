@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cohort Definition Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: #e2e0d8;
+    --border2: #ccc9bc;
+    --text: #1a1917;
+    --text2: #6b6860;
+    --text3: #9e9b91;
+    --accent: #1a1917;
+    --accent-bg: #1a1917;
+    --accent-text: #f5f4f0;
+    --blue: #2563EB;
+    --blue-bg: #EFF6FF;
+    --blue-text: #1D4ED8;
+    --green: #059669;
+    --green-bg: #ECFDF5;
+    --green-text: #065F46;
+    --amber: #D97706;
+    --amber-bg: #FFFBEB;
+    --amber-text: #92400E;
+    --red: #DC2626;
+    --red-bg: #FEF2F2;
+    --red-text: #991B1B;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'Sora', sans-serif;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    margin-bottom: 2rem;
+  }
+
+  .header-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .header h1 {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .header p {
+    color: var(--text2);
+    font-size: 13px;
+    max-width: 520px;
+  }
+
+  /* ── TABS ── */
+  .tab-bar {
+    display: flex;
+    gap: 2px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 3px;
+    width: fit-content;
+    margin-bottom: 1.5rem;
+  }
+
+  .tab {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 16px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.01em;
+  }
+
+  .tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  /* ── PANEL ── */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    font-family: var(--mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .card-body { padding: 20px; }
+
+  /* ── RULE ROW ── */
+  .rules-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+
+  .rule-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    animation: slideIn 0.2s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .connector {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--amber-bg);
+    color: var(--amber-text);
+    border: 1px solid #fde68a;
+    white-space: nowrap;
+    min-width: 36px;
+    text-align: center;
+  }
+
+  .rule-row select, .rule-row input[type="text"], .rule-row input[type="number"] {
+    font-family: var(--sans);
+    font-size: 13px;
+    padding: 7px 10px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    transition: border-color 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+  }
+
+  .rule-row select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239e9b91' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 28px;
+  }
+
+  .rule-row select:focus, .rule-row input:focus {
+    outline: none;
+    border-color: var(--text);
+  }
+
+  .prop-sel { min-width: 160px; }
+  .op-sel { min-width: 110px; }
+  .val-inp { width: 100px; }
+
+  .remove-btn {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text3);
+    font-size: 14px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.12s;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .remove-btn:hover { background: var(--red-bg); color: var(--red); border-color: #fca5a5; }
+
+  .add-rule-btn {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--text2);
+    background: none;
+    border: 1px dashed var(--border2);
+    border-radius: var(--radius);
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  .add-rule-btn:hover { border-color: var(--text); color: var(--text); background: var(--surface2); }
+
+  /* ── COHORT NAME ── */
+  .name-row {
+    display: flex; align-items: center; gap: 10px;
+    margin: 16px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .name-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .name-input {
+    font-family: var(--mono) !important;
+    font-size: 13px !important;
+    flex: 1;
+    max-width: 260px;
+    padding: 7px 12px !important;
+    border-radius: var(--radius) !important;
+    border: 1px solid var(--border) !important;
+    background: var(--surface) !important;
+    color: var(--text) !important;
+  }
+
+  .name-input:focus { outline: none; border-color: var(--text) !important; }
+
+  /* ── AI PANEL ── */
+  .ai-textarea {
+    width: 100%;
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.7;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    resize: none;
+    height: 88px;
+    transition: border-color 0.15s;
+  }
+
+  .ai-textarea:focus { outline: none; border-color: var(--text); }
+  .ai-textarea::placeholder { color: var(--text3); }
+
+  .examples-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin: 14px 0 8px;
+  }
+
+  .examples-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .example-chip {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--text2);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.12s;
+    line-height: 1.4;
+  }
+
+  .example-chip:hover { background: var(--surface); border-color: var(--text); color: var(--text); }
+  .example-chip.selected { background: var(--accent-bg); color: var(--accent-text); border-color: var(--accent-bg); }
+
+  /* ── RUN BUTTON ── */
+  .run-btn {
+    margin-top: 16px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 9px 20px;
+    border-radius: var(--radius);
+    border: none;
+    background: var(--accent-bg);
+    color: var(--accent-text);
+    cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    transition: opacity 0.15s, transform 0.12s;
+  }
+
+  .run-btn:hover { opacity: 0.85; }
+  .run-btn:active { transform: scale(0.98); }
+  .run-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .spinner {
+    width: 13px; height: 13px;
+    border: 2px solid rgba(245,244,240,0.3);
+    border-top-color: #f5f4f0;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+
+  .run-btn.loading .spinner { display: block; }
+  .run-btn.loading .btn-text::after { content: '…'; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── OUTPUT ── */
+  .output-section {
+    margin-top: 20px;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+    display: none;
+  }
+
+  .output-section.visible { display: block; animation: fadeIn 0.25s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .output-row {
+    display: flex; gap: 10px; align-items: flex-start; margin-bottom: 14px; flex-wrap: wrap;
+  }
+
+  .output-block {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .out-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  .cohort-tag-display {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 500;
+    padding: 8px 14px;
+    background: var(--accent-bg);
+    color: var(--accent-text);
+    border-radius: var(--radius);
+    display: inline-block;
+    letter-spacing: 0.02em;
+  }
+
+  .logic-box {
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.8;
+    padding: 12px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text2);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .logic-box .kw { color: var(--blue-text); font-weight: 500; }
+  .logic-box .val { color: var(--green-text); }
+
+  .meta-chips {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px;
+  }
+
+  .meta-chip {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    color: var(--text2);
+    background: var(--surface);
+  }
+
+  .meta-chip.green { background: var(--green-bg); color: var(--green-text); border-color: #a7f3d0; }
+  .meta-chip.blue { background: var(--blue-bg); color: var(--blue-text); border-color: #bfdbfe; }
+
+  /* ── EXAMPLES SHOWCASE ── */
+  .showcase {
+    margin-top: 1.5rem;
+  }
+
+  .showcase-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .showcase-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+  }
+
+  .showcase-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .showcase-card:hover { border-color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+
+  .sc-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    margin-bottom: 6px;
+    letter-spacing: 0.04em;
+  }
+
+  .sc-name {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+
+  .sc-desc {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+
+  .sc-conditions {
+    margin-top: 8px;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+
+  .sc-cond {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text2);
+  }
+
+  /* ── DIVIDER ── */
+  .section-sep {
+    margin: 1.5rem 0;
+    border: none;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 520px) {
+    body { padding: 1rem 1rem 3rem; }
+    .examples-grid { grid-template-columns: 1fr; }
+    .prop-sel { min-width: 130px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eyebrow">CleverTap · GCRM Integration</div>
+  <h1>Cohort Definition Builder</h1>
+  <p>Define customer cohorts for CleverTap campaigns. Rules are evaluated daily by the cohort engine and pushed as user property tags.</p>
+</div>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="switchTab('builder')">Rule builder</button>
+  <button class="tab" onclick="switchTab('ai')">AI prompt</button>
+  <button class="tab" onclick="switchTab('examples')">Saved examples</button>
+</div>
+
+<!-- ═══════════ RULE BUILDER ═══════════ -->
+<div class="panel active" id="tab-builder">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Conditions</span>
+      <span style="font-size:11px; color:var(--text3); font-family:var(--mono);">All conditions joined with AND</span>
+    </div>
+    <div class="card-body">
+      <div class="rules-list" id="rules-list">
+        <div class="rule-row" data-idx="0">
+          <span class="connector" style="visibility:hidden">AND</span>
+          <select class="prop-sel" onchange="updatePropOptions(this)">
+            <option value="product_type">Product type</option>
+            <option value="days_to_renewal">Days to renewal</option>
+            <option value="days_since_last_engagement">Days since last engagement</option>
+            <option value="premium_band">Premium band</option>
+            <option value="state">State</option>
+            <option value="policy_count">Policy count</option>
+            <option value="is_new_customer">Is new customer</option>
+            <option value="days_since_first_policy">Days since first policy</option>
+          </select>
+          <select class="op-sel">
+            <option value="==">is</option>
+            <option value="!=">is not</option>
+            <option value="&lt;">less than</option>
+            <option value="&gt;">greater than</option>
+            <option value="&lt;=">at most</option>
+            <option value="&gt;=">at least</option>
+          </select>
+          <input type="text" class="val-inp" placeholder="value" value="insurance"/>
+          <button class="remove-btn" onclick="removeRule(this)" title="Remove">×</button>
+        </div>
+      </div>
+
+      <button class="add-rule-btn" onclick="addRule()">
+        <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M5.5 1v9M1 5.5h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Add condition
+      </button>
+
+      <div class="name-row">
+        <span class="name-label">Cohort tag</span>
+        <input type="text" id="cohort-name-manual" class="name-input" placeholder="renewal_30d_no_engage" value=""/>
+      </div>
+
+      <button class="run-btn" id="btn-manual" onclick="generateManual()">
+        <div class="spinner"></div>
+        <span class="btn-text">Generate cohort</span>
+      </button>
+
+      <div class="output-section" id="out-manual">
+        <div class="out-label">Cohort tag</div>
+        <div class="cohort-tag-display" id="manual-tag">—</div>
+        <div style="margin-top:14px;">
+          <div class="out-label">Logic preview</div>
+          <div class="logic-box" id="manual-logic">—</div>
+        </div>
+        <div class="meta-chips">
+          <div class="meta-chip blue">refresh: daily</div>
+          <div class="meta-chip green">destination: CleverTap user property</div>
+          <div class="meta-chip">owner: Data Eng</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ AI PANEL ═══════════ -->
+<div class="panel" id="tab-ai">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Describe your cohort</span>
+      <span style="font-size:11px; color:var(--text3); font-family:var(--mono);">AI → structured logic</span>
+    </div>
+    <div class="card-body">
+      <textarea class="ai-textarea" id="ai-textarea" placeholder="e.g. All insurance customers whose renewal is due in the next 30 days and who haven't opened the app in 60 days"></textarea>
+
+      <div class="examples-label">Try an example</div>
+      <div class="examples-grid">
+        <button class="example-chip" onclick="pickExample(this, 0)">Renewal due in 30 days, no recent engagement</button>
+        <button class="example-chip" onclick="pickExample(this, 1)">High-value loan customers inactive 90+ days</button>
+        <button class="example-chip" onclick="pickExample(this, 2)">New customers — first policy in last 90 days</button>
+        <button class="example-chip" onclick="pickExample(this, 3)">Multi-product customers, Maharashtra only</button>
+      </div>
+
+      <button class="run-btn" id="btn-ai" onclick="generateAI()">
+        <div class="spinner"></div>
+        <span class="btn-text">Translate to cohort</span>
+      </button>
+
+      <div class="output-section" id="out-ai">
+        <div class="out-label">Cohort tag</div>
+        <div class="cohort-tag-display" id="ai-tag">—</div>
+        <div style="margin-top:14px;">
+          <div class="out-label">Logic (generated)</div>
+          <div class="logic-box" id="ai-logic">—</div>
+        </div>
+        <div class="meta-chips">
+          <div class="meta-chip blue">refresh: daily</div>
+          <div class="meta-chip green">destination: CleverTap user property</div>
+          <div class="meta-chip">owner: Data Eng</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ EXAMPLES ═══════════ -->
+<div class="panel" id="tab-examples">
+  <div class="showcase">
+    <div class="showcase-title">Saved cohort definitions</div>
+    <div class="showcase-grid" id="showcase-grid"></div>
+  </div>
+</div>
+
+<script>
+/* ── DATA ── */
+const EXAMPLES = [
+  "All insurance customers whose renewal is due in the next 30 days and haven't engaged in 60 days",
+  "High-value loan customers (premium band: high) who have been inactive for more than 90 days",
+  "Customers who bought their first policy in the last 90 days across any product",
+  "Customers in Maharashtra with more than one policy across different products"
+];
+
+const SAVED_COHORTS = [
+  {
+    tag: "ins_renewal_30d_cold",
+    name: "Insurance renewal — cold",
+    desc: "Insurance customers due for renewal soon but disengaged.",
+    conditions: ["product_type == insurance", "days_to_renewal <= 30", "days_since_last_engagement > 60"]
+  },
+  {
+    tag: "loan_highval_inactive",
+    name: "High-value loan inactive",
+    desc: "Premium loan customers who've gone dark.",
+    conditions: ["product_type == loans", "premium_band == high", "days_since_last_engagement > 90"]
+  },
+  {
+    tag: "new_customer_onboard",
+    name: "New customer onboard",
+    desc: "Customers in their first 90 days post first policy.",
+    conditions: ["is_new_customer == true", "days_since_first_policy <= 90"]
+  },
+  {
+    tag: "multi_product_mh",
+    name: "Multi-product Maharashtra",
+    desc: "Cross-sell segment — multiple products, MH state.",
+    conditions: ["state == Maharashtra", "policy_count >= 2"]
+  },
+  {
+    tag: "lapsed_any_product",
+    name: "Lapsed — any product",
+    desc: "Any customer with no engagement in 120+ days.",
+    conditions: ["days_since_last_engagement > 120"]
+  },
+  {
+    tag: "mf_low_premium_new",
+    name: "MF low premium new",
+    desc: "New mutual fund customers in low premium band.",
+    conditions: ["product_type == mutual_fund", "premium_band == low", "days_since_first_policy <= 60"]
+  }
+];
+
+/* ── TAB SWITCHING ── */
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', ['builder','ai','examples'][i] === id);
+  });
+  document.querySelectorAll('.panel').forEach((p, i) => {
+    p.classList.toggle('active', ['tab-builder','tab-ai','tab-examples'][i] === 'tab-' + id);
+  });
+}
+
+/* ── RULE BUILDER ── */
+let rIdx = 1;
+
+function addRule() {
+  const list = document.getElementById('rules-list');
+  const div = document.createElement('div');
+  div.className = 'rule-row';
+  div.dataset.idx = rIdx++;
+  div.innerHTML = `
+    <span class="connector">AND</span>
+    <select class="prop-sel" onchange="updatePropOptions(this)">
+      <option value="product_type">Product type</option>
+      <option value="days_to_renewal">Days to renewal</option>
+      <option value="days_since_last_engagement">Days since last engagement</option>
+      <option value="premium_band">Premium band</option>
+      <option value="state">State</option>
+      <option value="policy_count">Policy count</option>
+      <option value="is_new_customer">Is new customer</option>
+      <option value="days_since_first_policy">Days since first policy</option>
+    </select>
+    <select class="op-sel">
+      <option value="==">is</option>
+      <option value="!=">is not</option>
+      <option value="<">less than</option>
+      <option value=">">greater than</option>
+      <option value="<=">at most</option>
+      <option value=">=">at least</option>
+    </select>
+    <input type="text" class="val-inp" placeholder="value"/>
+    <button class="remove-btn" onclick="removeRule(this)" title="Remove">×</button>
+  `;
+  list.appendChild(div);
+}
+
+function removeRule(btn) {
+  const rows = document.querySelectorAll('.rule-row');
+  if (rows.length > 1) btn.closest('.rule-row').remove();
+}
+
+function updatePropOptions(sel) {
+  const numericProps = ['days_to_renewal','days_since_last_engagement','policy_count','days_since_first_policy'];
+  const enumProps = { product_type: ['insurance','loans','mutual_fund'], premium_band: ['low','mid','high'], state: ['Maharashtra','Karnataka','Delhi','Tamil Nadu','Gujarat','Rajasthan'], is_new_customer: ['true','false'] };
+  const opSel = sel.parentElement.querySelector('.op-sel');
+  const valInp = sel.parentElement.querySelector('.val-inp');
+  const prop = sel.value;
+
+  if (numericProps.includes(prop)) {
+    opSel.innerHTML = `<option value="<">less than</option><option value=">">greater than</option><option value="<=">at most</option><option value=">=">at least</option><option value="==">equals</option>`;
+    valInp.type = 'number'; valInp.placeholder = '30'; valInp.value = '';
+  } else if (enumProps[prop]) {
+    opSel.innerHTML = `<option value="==">is</option><option value="!=">is not</option>`;
+    valInp.type = 'text';
+    valInp.placeholder = enumProps[prop][0];
+    valInp.value = enumProps[prop][0];
+  }
+}
+
+function getRules() {
+  return Array.from(document.querySelectorAll('.rule-row')).map(row => ({
+    prop: row.querySelector('.prop-sel').value,
+    op: row.querySelector('.op-sel').value,
+    val: row.querySelector('.val-inp').value || '?'
+  }));
+}
+
+function generateManual() {
+  const btn = document.getElementById('btn-manual');
+  btn.disabled = true; btn.classList.add('loading');
+
+  setTimeout(() => {
+    const rules = getRules();
+    const nameVal = document.getElementById('cohort-name-manual').value;
+    const name = nameVal || rules.map(r => r.prop.split('_')[0]).join('_') + '_cohort';
+    const tag = name.toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'');
+
+    const logicLines = rules.map((r, i) => `${i > 0 ? 'AND ' : '    '}${r.prop} ${r.op} ${r.val}`).join('\n');
+    const logic = `WHERE\n    ${logicLines.trimStart()}`;
+
+    document.getElementById('manual-tag').textContent = tag;
+    renderLogic('manual-logic', logic);
+    document.getElementById('out-manual').classList.add('visible');
+    btn.disabled = false; btn.classList.remove('loading');
+  }, 500);
+}
+
+function renderLogic(id, text) {
+  const el = document.getElementById(id);
+  el.innerHTML = text
+    .replace(/\b(WHERE|AND|OR|NOT)\b/g, '<span class="kw">$1</span>')
+    .replace(/ (insurance|loans|mutual_fund|true|false|high|mid|low|Maharashtra|Karnataka|Delhi|Tamil Nadu|Gujarat|Rajasthan|\d+)/g, ' <span class="val">$1</span>');
+}
+
+/* ── AI PANEL ── */
+function pickExample(btn, idx) {
+  document.querySelectorAll('.example-chip').forEach(c => c.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('ai-textarea').value = EXAMPLES[idx];
+}
+
+async function generateAI() {
+  const btn = document.getElementById('btn-ai');
+  const prompt = document.getElementById('ai-textarea').value.trim();
+  if (!prompt) { document.getElementById('ai-textarea').focus(); return; }
+
+  btn.disabled = true; btn.classList.add('loading');
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are a data engineering assistant for a B2B2C insurance and loans platform in India.
+Convert plain-English cohort descriptions into structured cohort logic for CleverTap.
+
+Available user properties:
+- product_type: string (insurance | loans | mutual_fund)
+- days_to_renewal: number
+- days_since_last_engagement: number
+- premium_band: string (low | mid | high)
+- state: string (Indian state name)
+- policy_count: number
+- is_new_customer: boolean (true | false)
+- days_since_first_policy: number
+
+Respond ONLY with valid JSON. No markdown. No explanation. No code fences. Exactly this shape:
+{"cohort_tag":"snake_case_max_5_words","logic_lines":["condition 1","AND condition 2","AND condition 3"],"refresh_hours":24}`,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await res.json();
+    const rawText = data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+    const parsed = JSON.parse(rawText.trim());
+
+    document.getElementById('ai-tag').textContent = parsed.cohort_tag;
+    const logic = 'WHERE\n    ' + parsed.logic_lines.join('\n    ');
+    renderLogic('ai-logic', logic);
+    document.getElementById('out-ai').classList.add('visible');
+
+  } catch (e) {
+    document.getElementById('ai-tag').textContent = 'error';
+    document.getElementById('ai-logic').textContent = 'Could not parse response. Try rephrasing your prompt.';
+    document.getElementById('out-ai').classList.add('visible');
+  }
+
+  btn.disabled = false; btn.classList.remove('loading');
+}
+
+/* ── SAVED EXAMPLES ── */
+function buildShowcase() {
+  const grid = document.getElementById('showcase-grid');
+  SAVED_COHORTS.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'showcase-card';
+    card.innerHTML = `
+      <div class="sc-tag">${c.tag}</div>
+      <div class="sc-name">${c.name}</div>
+      <div class="sc-desc">${c.desc}</div>
+      <div class="sc-conditions">
+        ${c.conditions.map(cd => `<div class="sc-cond">${cd}</div>`).join('')}
+      </div>
+    `;
+    card.addEventListener('click', () => loadIntoBuilder(c));
+    grid.appendChild(card);
+  });
+}
+
+function loadIntoBuilder(cohort) {
+  switchTab('builder');
+
+  const list = document.getElementById('rules-list');
+  list.innerHTML = '';
+  rIdx = 0;
+
+  cohort.conditions.forEach((cond, i) => {
+    const parts = cond.match(/^(\w+)\s*(==|!=|<=|>=|<|>)\s*(.+)$/);
+    if (!parts) return;
+    const [, prop, op, val] = parts;
+
+    const div = document.createElement('div');
+    div.className = 'rule-row';
+    div.dataset.idx = rIdx++;
+    div.innerHTML = `
+      <span class="connector" style="${i===0?'visibility:hidden':''}">AND</span>
+      <select class="prop-sel" onchange="updatePropOptions(this)">
+        ${['product_type','days_to_renewal','days_since_last_engagement','premium_band','state','policy_count','is_new_customer','days_since_first_policy'].map(p => `<option value="${p}" ${p===prop?'selected':''}>${p.replace(/_/g,' ')}</option>`).join('')}
+      </select>
+      <select class="op-sel">
+        ${[['==','is'],['!=','is not'],['<','less than'],['>','greater than'],['<=','at most'],['>=','at least']].map(([v,l]) => `<option value="${v}" ${v===op?'selected':''}>${l}</option>`).join('')}
+      </select>
+      <input type="text" class="val-inp" value="${val.trim()}"/>
+      <button class="remove-btn" onclick="removeRule(this)" title="Remove">×</button>
+    `;
+    list.appendChild(div);
+  });
+
+  document.getElementById('cohort-name-manual').value = cohort.tag;
+  document.getElementById('out-manual').classList.remove('visible');
+}
+
+buildShowcase();
+</script>
+</body>
+</html>
